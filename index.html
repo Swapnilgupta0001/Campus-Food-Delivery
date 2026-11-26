@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBites — Smart Campus Food Delivery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ff5200;
+      --primary-dark: #e04800;
+      --primary-light: #fff3ed;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+    }
+
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text-main); line-height: 1.5; }
+
+    header {
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 14px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+    .brand-icon {
+      background: var(--primary); color: white; width: 36px; height: 36px;
+      border-radius: 10px; display: grid; place-items: center; font-size: 18px;
+    }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .open-pill {
+      background: var(--success-bg); color: var(--success); font-size: 12px;
+      font-weight: 700; padding: 5px 12px; border-radius: 20px; display: flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 7px; height: 7px; background: var(--success); border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .admin-link {
+      color: var(--text-main); text-decoration: none; border: 1px solid var(--border);
+      padding: 8px 15px; border-radius: 8px; font-size: 13px; font-weight: 600; transition: 0.2s; background: white;
+    }
+    .admin-link:hover { background: #f1f5f9; }
+
+    .hero { max-width: 1200px; margin: 22px auto 0; padding: 0 20px; }
+    .hero-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #ff5200 160%);
+      color: white; border-radius: 16px; padding: 24px 30px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .hero-box h1 { font-size: 23px; font-weight: 800; margin-bottom: 4px; }
+    .hero-box p { color: #cbd5e1; font-size: 14px; }
+    .promo-strip {
+      background: rgba(255,255,255,0.14); padding: 9px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; border: 1px dashed rgba(255,255,255,0.35);
+    }
+
+    .container {
+      max-width: 1200px; margin: 24px auto; padding: 0 20px;
+      display: grid; grid-template-columns: 1.85fr 1fr; gap: 24px; align-items: start;
+    }
+    .card {
+      background: var(--surface); border-radius: 16px; padding: 22px;
+      border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+    .sticky-cart { position: sticky; top: 82px; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .search-box {
+      flex: 1; min-width: 200px; padding: 10px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none; background: #f8fafc;
+    }
+    .search-box:focus { border-color: var(--primary); background: white; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filters button {
+      border: 1px solid var(--border); background: white; padding: 8px 15px;
+      border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-muted);
+    }
+    .filters button.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    .menu-item {
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+      background: white; transition: 0.2s; display: flex; flex-direction: column;
+    }
+    .menu-item:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08); }
+    .menu-item.sold-out { opacity: 0.65; }
+    .food-img-wrap { height: 135px; background: #f1f5f9; position: relative; overflow: hidden; }
+    .food-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .food-fallback {
+      height: 100%; display: flex; align-items: center; justify-content: center;
+      font-size: 42px; background: linear-gradient(135deg, #fff3ed, #ffedd5);
+    }
+    .cat-tag {
+      position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.8);
+      color: white; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px;
+    }
+    .sold-badge {
+      position: absolute; top: 10px; right: 10px; background: #dc2626;
+      color: white; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+    }
+    .item-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .veg-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .veg-icon {
+      width: 15px; height: 15px; border: 1.5px solid var(--success); border-radius: 3px;
+      display: grid; place-items: center;
+    }
+    .veg-icon span { width: 7px; height: 7px; background: var(--success); border-radius: 50%; }
+    .rating-tag { font-size: 12px; font-weight: 700; color: #b45309; background: #fef3c7; padding: 2px 7px; border-radius: 5px; }
+    .item-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .item-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+    .item-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .price { font-weight: 800; font-size: 17px; }
+    .add-btn {
+      background: var(--primary-light); color: var(--primary); border: 1px solid #ffd8c4;
+      padding: 7px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .add-btn:hover:not(:disabled) { background: var(--primary); color: white; }
+    .add-btn:disabled { background: #e2e8f0; color: #94a3b8; border-color: #cbd5e1; cursor: not-allowed; }
+
+    /* Cart & Coupon */
+    .cart-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .cart-count { background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .qty-box { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .qty-btn { background: #f8fafc; border: none; padding: 4px 10px; cursor: pointer; font-weight: 700; color: var(--primary); }
+    .qty-val { padding: 0 8px; font-weight: 700; font-size: 13px; }
+
+    .coupon-row { display: flex; gap: 8px; margin-top: 12px; }
+    .coupon-row input { margin-bottom: 0; text-transform: uppercase; font-size: 13px; }
+    .coupon-btn {
+      background: #0f172a; color: white; border: none; padding: 0 14px; border-radius: 9px;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .bill-box { background: #f8fafc; padding: 12px; border-radius: 10px; margin: 12px 0; font-size: 13px; }
+    .bill-row { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--text-muted); }
+    .bill-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 15px; color: var(--text-main); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
+
+    .form-label { font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; margin-bottom: 11px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 14px; outline: none; background: white;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .pay-option {
+      border: 1.5px solid var(--border); border-radius: 9px; padding: 9px; text-align: center;
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .pay-option.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+    .primary-btn {
+      background: var(--primary); color: white; border: none; padding: 12px; border-radius: 10px;
+      cursor: pointer; font-weight: 700; font-size: 14px; width: 100%;
+    }
+    .primary-btn:hover { background: var(--primary-dark); }
+
+    /* Orders Tracking */
+    .orders-section { max-width: 1200px; margin: 10px auto 50px; padding: 0 20px; }
+    .orders-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .order-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 14px; background: #fcfcfd; }
+    .order-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .receipt-btn {
+      background: white; border: 1px solid var(--border); padding: 5px 11px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .receipt-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .progress-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .step {
+      text-align: center; font-size: 11px; font-weight: 700; padding: 6px 4px;
+      border-radius: 6px; background: #e2e8f0; color: var(--text-muted);
+    }
+    .step.done { background: var(--success-bg); color: var(--success); }
+    .step.current { background: var(--primary); color: white; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);
+      display: none; place-items: center; z-index: 500; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      background: white; border-radius: 16px; padding: 24px; max-width: 380px; width: 100%;
+      text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .qr-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin: 16px auto; width: fit-content;
+    }
+
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: white;
+      padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); transform: translateY(100px); opacity: 0;
+      transition: 0.3s ease; z-index: 999;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+      .sticky-cart { position: static; }
+      header { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🍔</div>
+    <span>CampusBites</span>
+  </div>
+  <div class="nav-right">
+    <div class="open-pill"><span class="dot"></span> Live Sync ON</div>
+    <a href="/admin" class="admin-link">Canteen Admin →</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-box">
+    <div>
+      <h1>Skip the Canteen Queue!</h1>
+      <p>Fresh snacks, hot meals aur cold beverages seedha aapke Hostel ya Academic Block par.</p>
+    </div>
+    <div class="promo-strip">
+      🎟️ Use Code <b>CAMPUS20</b> (20% Off) &nbsp;|&nbsp; <b>HOSTEL10</b> (₹10 Off)
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Left: Menu -->
+  <div class="card">
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search-box" placeholder="Search samosa, dosa, coffee..." oninput="applyFilters()" />
+      <div class="filters">
+        <button class="active" onclick="setCategory('All', this)">All</button>
+        <button onclick="setCategory('Snacks', this)">Snacks</button>
+        <button onclick="setCategory('Meals', this)">Meals</button>
+        <button onclick="setCategory('Beverages', this)">Beverages</button>
+      </div>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <!-- Right: Sticky Cart -->
+  <div class="card sticky-cart">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <span class="cart-count" id="cartCount">0 Items</span>
+    </div>
+
+    <div id="cartList" style="margin: 10px 0;">
+      <p style="color: var(--text-muted); font-size: 14px; padding: 14px 0;">Cart abhi khali hai. Menu se items add karein.</p>
+    </div>
+
+    <div id="checkoutExtras" style="display: none;">
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="Promo Code (e.g. CAMPUS20)" />
+        <button class="coupon-btn" onclick="applyCoupon()">Apply</button>
+      </div>
+
+      <div class="bill-box">
+        <div class="bill-row"><span>Item Total</span><span id="subTotal">₹0</span></div>
+        <div class="bill-row" id="discountRow" style="display:none; color: var(--success); font-weight:700;">
+          <span>Promo Discount</span><span id="discountVal">-₹0</span>
+        </div>
+        <div class="bill-row"><span>Campus Delivery Fee</span><span style="color: var(--success); font-weight: 700;">FREE</span></div>
+        <div class="bill-total"><span>To Pay</span><span id="cartTotal">₹0</span></div>
+      </div>
+    </div>
+
+    <label class="form-label">Student Name</label>
+    <input type="text" id="studentName" placeholder="e.g. Swapnil Gupta" />
+
+    <label class="form-label">Roll No / Mobile Number</label>
+    <input type="text" id="contact" placeholder="e.g. 9876543210" />
+
+    <label class="form-label">Campus Drop Location</label>
+    <select id="dropPoint">
+      <option value="">-- Select Drop-Point --</option>
+      <option value="Academic Block A">Academic Block A</option>
+      <option value="Central Library Gate">Central Library Gate</option>
+      <option value="Boys Hostel">Boys Hostel</option>
+      <option value="Girls Hostel">Girls Hostel</option>
+      <option value="Main Canteen Pickup">Main Canteen Pickup</option>
+    </select>
+
+    <label class="form-label">Payment Mode</label>
+    <div class="pay-methods">
+      <div class="pay-option selected" id="payCOD" onclick="selectPayment('Pay on Delivery')">💵 Pay on Delivery</div>
+      <div class="pay-option" id="payUPI" onclick="selectPayment('UPI QR Paid')">📱 Scan UPI QR</div>
+    </div>
+
+    <button class="primary-btn" onclick="handleCheckout()">Place Order</button>
+  </div>
+</div>
+
+<!-- Live Order Tracking -->
+<div class="orders-section">
+  <div class="card">
+    <div class="orders-toolbar">
+      <div>
+        <h3>Live Order Tracking</h3>
+        <p style="font-size: 13px; color: var(--text-muted);">Har 5 second mein automatic live update hota hai</p>
+      </div>
+      <input type="text" id="orderFilterInput" class="search-box" style="max-width: 260px; margin-bottom: 0;"
+             placeholder="Filter by Name / Roll / Phone..." oninput="renderOrders()" />
+    </div>
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<!-- UPI QR Modal -->
+<div class="modal-backdrop" id="qrModal">
+  <div class="modal-box">
+    <h3>Scan & Pay via UPI</h3>
+    <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">CampusBites Canteen Official UPI</p>
+    <div class="qr-box">
+      <svg width="150" height="150" viewBox="0 0 100 100" fill="#0f172a">
+        <rect x="5" y="5" width="25" height="25" fill="none" stroke="#0f172a" stroke-width="5"/>
+        <rect x="12" y="12" width="11" height="11"/>
+        <rect x="70" y="5" width="25" height="25" fill="none" stroke="#0f172a" stroke-width="5"/>
+        <rect x="77" y="12" width="11" height="11"/>
+        <rect x="5" y="70" width="25" height="25" fill="none" stroke="#0f172a" stroke-width="5"/>
+        <rect x="12" y="77" width="11" height="11"/>
+        <rect x="40" y="10" width="8" height="8"/><rect x="52" y="18" width="8" height="8"/>
+        <rect x="40" y="35" width="20" height="20"/><rect x="10" y="42" width="15" height="8"/>
+        <rect x="72" y="42" width="18" height="8"/><rect x="42" y="68" width="10" height="22"/>
+        <rect x="65" y="68" width="25" height="10"/><rect x="75" y="82" width="15" height="10"/>
+      </svg>
+      <div style="font-weight:800; font-size:18px; margin-top:8px;" id="qrAmount">₹0</div>
+    </div>
+    <button class="primary-btn" onclick="submitOrder()">✅ I Have Paid — Confirm Order</button>
+    <button class="admin-link" style="width:100%; margin-top:8px; cursor:pointer;" onclick="closeModal('qrModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal-box" style="text-align:left;" id="receiptContent"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let allMenu = [];
+  let allOrders = [];
+  let cart = [];
+  let activeCategory = 'All';
+  let appliedPromo = null;
+  let paymentMethod = 'Pay on Delivery';
+
+  const foodPhotos = {
+    samosa: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=500&q=75",
+    roll: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=500&q=75",
+    dosa: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=500&q=75",
+    biryani: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=500&q=75",
+    coffee: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=75",
+    chai: "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=500&q=75",
+    burger: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=75",
+    pizza: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=75",
+    maggi: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=500&q=75"
+  };
+
+  function getFoodImage(name, category) {
+    const lower = name.toLowerCase();
+    for (const key in foodPhotos) {
+      if (lower.includes(key)) return foodPhotos[key];
+    }
+    if (category === 'Beverages') return foodPhotos.coffee;
+    if (category === 'Meals') return foodPhotos.biryani;
+    return foodPhotos.samosa;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  async function loadMenu() {
+    const res = await fetch('/api/menu');
+    allMenu = await res.json();
+    applyFilters();
+  }
+
+  function setCategory(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = allMenu.filter(item => {
+      const matchCat = activeCategory === 'All' || item.category === activeCategory;
+      const matchSearch = item.name.toLowerCase().includes(query);
+      return matchCat && matchSearch;
+    });
+    renderMenu(filtered);
+  }
+
+  function renderMenu(items) {
+    const grid = document.getElementById('menuGrid');
+    if (items.length === 0) {
+      grid.innerHTML = '<p style="color:var(--text-muted);">Koi matching food item nahi mila.</p>';
+      return;
+    }
+    grid.innerHTML = items.map(item => {
+      const isAvailable = item.available === 1;
+      return `
+        <div class="menu-item ${isAvailable ? '' : 'sold-out'}">
+          <div class="food-img-wrap">
+            <span class="cat-tag">${item.category}</span>
+            ${isAvailable ? '' : '<span class="sold-badge">Sold Out</span>'}
+            <img src="${getFoodImage(item.name, item.category)}" alt="${item.name}"
+                 onerror="this.parentElement.innerHTML='<span class=cat-tag>${item.category}</span><div class=food-fallback>🍽️</div>'" />
+          </div>
+          <div class="item-body">
+            <div>
+              <div class="veg-row">
+                <div class="veg-icon"><span></span></div>
+                <span class="rating-tag">4.5 ★</span>
+              </div>
+              <div class="item-title">${item.name}</div>
+              <div class="item-meta">${isAvailable ? 'Freshly prepared • 15 mins' : 'Currently unavailable'}</div>
+            </div>
+            <div class="item-footer">
+              <span class="price">₹${item.price}</span>
+              <button class="add-btn" ${isAvailable ? '' : 'disabled'} onclick="addToCart(${item.id})">
+                ${isAvailable ? '+ ADD' : 'Sold Out'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function addToCart(id) {
+    const item = allMenu.find(i => i.id === id);
+    if (!item || item.available === 0) return;
+    const existing = cart.find(c => c.id === id);
+    if (existing) existing.qty += 1;
+    else cart.push({ ...item, qty: 1 });
+    renderCart();
+    showToast(`${item.name} cart mein add ho gaya`);
+  }
+
+  function changeQty(id, delta) {
+    const item = cart.find(c => c.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+    renderCart();
+  }
+
+  function applyCoupon() {
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    if (code === 'CAMPUS20' || code === 'HOSTEL10') {
+      appliedPromo = code;
+      showToast(`Promo Code ${code} Applied!`);
+      renderCart();
+    } else {
+      appliedPromo = null;
+      showToast('Invalid Coupon! Try CAMPUS20 ya HOSTEL10');
+      renderCart();
+    }
+  }
+
+  function calculateBill() {
+    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    let discount = 0;
+    if (appliedPromo === 'CAMPUS20') discount = Math.min(50, Math.round(subtotal * 0.2));
+    if (appliedPromo === 'HOSTEL10' && subtotal >= 40) discount = 10;
+    return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+  }
+
+  function renderCart() {
+    const list = document.getElementById('cartList');
+    const extras = document.getElementById('checkoutExtras');
+    const countEl = document.getElementById('cartCount');
+
+    const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+    countEl.innerText = `${totalQty} ${totalQty === 1 ? 'Item' : 'Items'}`;
+
+    if (cart.length === 0) {
+      list.innerHTML = '<p style="color: var(--text-muted); font-size: 14px; padding: 14px 0;">Cart abhi khali hai. Menu se items add karein.</p>';
+      extras.style.display = 'none';
+      appliedPromo = null;
+      return;
+    }
+
+    extras.style.display = 'block';
+    list.innerHTML = cart.map(c => `
+      <div class="cart-item">
+        <div>
+          <div style="font-weight:600;">${c.name}</div>
+          <small style="color:var(--text-muted);">₹${c.price} × ${c.qty}</small>
+        </div>
+        <div class="qty-box">
+          <button class="qty-btn" onclick="changeQty(${c.id}, -1)">−</button>
+          <span class="qty-val">${c.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${c.id}, 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    const { subtotal, discount, total } = calculateBill();
+    document.getElementById('subTotal').innerText = `₹${subtotal}`;
+    const dRow = document.getElementById('discountRow');
+    if (discount > 0) {
+      dRow.style.display = 'flex';
+      document.getElementById('discountVal').innerText = `-₹${discount}`;
+    } else {
+      dRow.style.display = 'none';
+    }
+    document.getElementById('cartTotal').innerText = `₹${total}`;
+  }
+
+  function selectPayment(mode) {
+    paymentMethod = mode;
+    document.getElementById('payCOD').classList.toggle('selected', mode === 'Pay on Delivery');
+    document.getElementById('payUPI').classList.toggle('selected', mode === 'UPI QR Paid');
+  }
+
+  function handleCheckout() {
+    const student_name = document.getElementById('studentName').value.trim();
+    const contact = document.getElementById('contact').value.trim();
+    const drop_point = document.getElementById('dropPoint').value;
+
+    if (cart.length === 0) return showToast('Pehle cart mein food add karein!');
+    if (!student_name || !contact || !drop_point) return showToast('Please saari delivery details bharein!');
+
+    if (paymentMethod === 'UPI QR Paid') {
+      const { total } = calculateBill();
+      document.getElementById('qrAmount').innerText = `₹${total}`;
+      document.getElementById('qrModal').classList.add('open');
+    } else {
+      submitOrder();
+    }
+  }
+
+  async function submitOrder() {
+    closeModal('qrModal');
+    const student_name = document.getElementById('studentName').value.trim();
+    const contact = document.getElementById('contact').value.trim();
+    const drop_point = document.getElementById('dropPoint').value;
+    const { subtotal, discount, total } = calculateBill();
+
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        student_name, contact, drop_point,
+        items: cart, subtotal, discount, total_amount: total, payment_method: paymentMethod
+      })
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      showToast(`🎉 Order #${data.order_id} Confirm Ho Gaya!`);
+      cart = [];
+      appliedPromo = null;
+      document.getElementById('couponInput').value = '';
+      renderCart();
+      loadOrders();
+    }
+  }
+
+  function renderProgressSteps(currentStatus) {
+    const stages = ['Order Placed', 'Preparing', 'Out for Delivery', 'Delivered'];
+    const currentIdx = stages.indexOf(currentStatus);
+    return stages.map((stage, idx) => {
+      let cls = 'step';
+      if (idx < currentIdx || currentStatus === 'Delivered') cls += ' done';
+      else if (idx === currentIdx) cls += ' current';
+      return `<div class="${cls}">${stage}</div>`;
+    }).join('');
+  }
+
+  async function loadOrders() {
+    const res = await fetch('/api/orders');
+    allOrders = await res.json();
+    renderOrders();
+  }
+
+  function renderOrders() {
+    const q = document.getElementById('orderFilterInput').value.toLowerCase();
+    const filtered = allOrders.filter(o =>
+      o.student_name.toLowerCase().includes(q) || o.contact.toLowerCase().includes(q)
+    );
+
+    const container = document.getElementById('ordersList');
+    if (filtered.length === 0) {
+      container.innerHTML = '<p style="color:var(--text-muted); margin-top:14px; font-size:14px;">Koi order nahi mila.</p>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(o => `
+      <div class="order-card">
+        <div class="order-top">
+          <div>
+            <strong>Order #${o.id} • ${o.student_name}</strong>
+            <span style="background:#e2e8f0; padding:2px 8px; border-radius:6px; font-size:12px; margin-left:6px;">📍 ${o.drop_point}</span>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">
+              ${o.items.map(i => `${i.name} × ${i.qty}`).join(', ')} • <strong>₹${o.total_amount}</strong> (${o.payment_method})
+            </div>
+          </div>
+          <button class="receipt-btn" onclick="openReceipt(${o.id})">🧾 View Receipt</button>
+        </div>
+        <div class="progress-track">
+          ${renderProgressSteps(o.status)}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openReceipt(orderId) {
+    const o = allOrders.find(x => x.id === orderId);
+    if (!o) return;
+    document.getElementById('receiptContent').innerHTML = `
+      <div style="text-align:center; border-bottom:1px dashed var(--border); padding-bottom:12px; margin-bottom:12px;">
+        <h3>🍔 CampusBites Receipt</h3>
+        <small style="color:var(--text-muted);">Order #${o.id} • ${o.created_at}</small>
+      </div>
+      <p style="font-size:13px;"><b>Student:</b> ${o.student_name} (${o.contact})</p>
+      <p style="font-size:13px; margin-bottom:10px;"><b>Drop Point:</b> ${o.drop_point}</p>
+      <div style="background:#f8fafc; padding:10px; border-radius:8px; font-size:13px; margin-bottom:12px;">
+        ${o.items.map(i => `<div style="display:flex; justify-content:space-between;"><span>${i.name} × ${i.qty}</span><span>₹${i.price * i.qty}</span></div>`).join('')}
+        <hr style="margin:8px 0; border:none; border-top:1px solid var(--border);"/>
+        <div style="display:flex; justify-content:space-between; font-weight:800;"><span>Paid (${o.payment_method})</span><span>₹${o.total_amount}</span></div>
+      </div>
+      <button class="primary-btn" onclick="closeModal('receiptModal')">Close Receipt</button>
+    `;
+    document.getElementById('receiptModal').classList.add('open');
+  }
+
+  loadMenu();
+  loadOrders();
+  // Auto-Live Sync har 5 second mein
+  setInterval(() => { loadMenu(); loadOrders(); }, 5000);
+</script>
+</body>
+</html>

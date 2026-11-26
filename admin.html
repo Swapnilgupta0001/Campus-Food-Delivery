@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBites — Kitchen & Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dark: #0f172a;
+      --primary: #ff5200;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text-main); }
+
+    /* PIN Lock Screen */
+    #lockScreen {
+      position: fixed; inset: 0; background: var(--dark); display: grid; place-items: center; z-index: 1000; padding: 16px;
+    }
+    .lock-card {
+      background: white; padding: 30px; border-radius: 16px; max-width: 360px; width: 100%; text-align: center;
+    }
+    .lock-card input {
+      text-align: center; font-size: 22px; letter-spacing: 8px; font-weight: 800; margin: 16px 0;
+    }
+
+    header {
+      background: var(--dark); color: white; padding: 16px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .header-title { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+    .header-actions { display: flex; gap: 10px; }
+    .nav-btn {
+      color: white; text-decoration: none; background: rgba(255,255,255,0.12);
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.22); }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi-card {
+      background: var(--surface); padding: 18px 20px; border-radius: 14px;
+      border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(15,23,42,0.03);
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+
+    .main-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 24px; align-items: start; }
+    .card {
+      background: var(--surface); border-radius: 14px; padding: 22px;
+      border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15,23,42,0.04); margin-bottom: 20px;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 14px; }
+
+    label { font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 14px; outline: none;
+    }
+    .submit-btn {
+      background: #16a34a; color: white; border: none; padding: 11px; border-radius: 9px;
+      cursor: pointer; font-weight: 700; width: 100%; font-size: 14px;
+    }
+
+    .order-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; background: #fcfcfd;
+    }
+    .order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .drop-badge { background: #e0f2fe; color: #0369a1; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+    .status-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: #fef3c7; color: #b45309; }
+    .status-badge.Delivered { background: #dcfce7; color: #15803d; }
+    .items-list { margin: 10px 0; padding: 10px; background: white; border-radius: 8px; border: 1px solid #f1f5f9; font-size: 13px; }
+    .status-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .status-actions button {
+      padding: 7px 12px; border: 1px solid var(--border); border-radius: 7px; cursor: pointer;
+      font-size: 12px; font-weight: 700; background: white;
+    }
+    .status-actions button.active-btn { background: var(--dark); color: white; border-color: var(--dark); }
+
+    /* Menu Controls */
+    .menu-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px;
+    }
+    .stock-pill {
+      padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; border: none; cursor: pointer;
+    }
+    .in-stock { background: #dcfce7; color: #15803d; }
+    .out-stock { background: #fee2e2; color: #dc2626; }
+    .del-btn {
+      background: #f1f5f9; border: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 12px;
+    }
+    .del-btn:hover { background: #fee2e2; }
+
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--dark); color: white;
+      padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 999;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Admin PIN Lock Screen -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div style="font-size:36px; margin-bottom:8px;">🔐</div>
+    <h3>Canteen Admin Access</h3>
+    <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">Kitchen Dashboard kholne ke liye PIN dalein (Default: 1234)</p>
+    <input type="password" id="pinInput" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPin()" />
+    <button class="submit-btn" style="background:var(--primary);" onclick="verifyPin()">Unlock Dashboard</button>
+    <a href="/" style="display:block; margin-top:12px; font-size:13px; color:var(--text-muted); text-decoration:none;">← Back to Student Storefront</a>
+  </div>
+</div>
+
+<header>
+  <div class="header-title">👨‍🍳 CampusBites Kitchen Admin</div>
+  <div class="header-actions">
+    <button class="nav-btn" onclick="lockDashboard()">🔒 Lock</button>
+    <a href="/" class="nav-btn">← Student Storefront</a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-val" id="kpiTotalOrders">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Active / Pending</div>
+      <div class="kpi-val" style="color:#ea580c;" id="kpiPendingOrders">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-val" style="color:#16a34a;" id="kpiRevenue">₹0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Menu Items</div>
+      <div class="kpi-val" id="kpiMenuCount">0</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h3>Incoming Student Orders <small style="font-weight:500; color:var(--text-muted);">(Auto-Sync ON)</small></h3>
+      <div id="adminOrders"></div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>+ Add New Food Item</h3>
+        <label>Food Name</label>
+        <input type="text" id="itemName" placeholder="e.g. Cheese Grilled Sandwich" />
+        <label>Category</label>
+        <select id="itemCategory">
+          <option value="Snacks">Snacks</option>
+          <option value="Meals">Meals</option>
+          <option value="Beverages">Beverages</option>
+        </select>
+        <label>Price (₹)</label>
+        <input type="number" id="itemPrice" placeholder="e.g. 65" />
+        <button class="submit-btn" onclick="addItem()">Add to Canteen Menu</button>
+      </div>
+
+      <div class="card">
+        <h3>Manage Menu Stock</h3>
+        <div id="adminMenuList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let knownOrderCount = null;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function playBellSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.5);
+    } catch (e) {}
+  }
+
+  async function verifyPin() {
+    const pin = document.getElementById('pinInput').value;
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin })
+    });
+    if (res.ok) {
+      sessionStorage.setItem('adminUnlocked', '1');
+      document.getElementById('lockScreen').style.display = 'none';
+      refreshAll();
+    } else {
+      showToast('❌ Galat PIN! Try 1234');
+    }
+  }
+
+  function lockDashboard() {
+    sessionStorage.removeItem('adminUnlocked');
+    document.getElementById('pinInput').value = '';
+    document.getElementById('lockScreen').style.display = 'grid';
+  }
+
+  async function addItem() {
+    const name = document.getElementById('itemName').value.trim();
+    const category = document.getElementById('itemCategory').value;
+    const price = document.getElementById('itemPrice').value;
+
+    if (!name || !price) return showToast('Please food name aur price bharein');
+
+    const res = await fetch('/api/menu', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, category, price })
+    });
+
+    if (res.ok) {
+      showToast(`${name} menu mein add ho gaya!`);
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      loadAdminMenu();
+    }
+  }
+
+  async function toggleStock(id) {
+    await fetch(`/api/menu/${id}/toggle`, { method: 'PUT' });
+    showToast('Stock status update ho gaya');
+    loadAdminMenu();
+  }
+
+  async function deleteItem(id) {
+    await fetch(`/api/menu/${id}`, { method: 'DELETE' });
+    showToast('Item menu se hata diya gaya');
+    loadAdminMenu();
+  }
+
+  async function updateStatus(orderId, status) {
+    await fetch(`/api/orders/${orderId}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    showToast(`Order #${orderId} → ${status}`);
+    loadAdminOrders();
+  }
+
+  async function loadAdminOrders() {
+    const res = await fetch('/api/orders');
+    const orders = await res.json();
+
+    if (knownOrderCount !== null && orders.length > knownOrderCount) {
+      playBellSound();
+      showToast('🔔 Naya Student Order Aaya Hai!');
+    }
+    knownOrderCount = orders.length;
+
+    document.getElementById('kpiTotalOrders').innerText = orders.length;
+    document.getElementById('kpiPendingOrders').innerText = orders.filter(o => o.status !== 'Delivered').length;
+    const rev = orders.reduce((sum, o) => sum + o.total_amount, 0);
+    document.getElementById('kpiRevenue').innerText = `₹${rev}`;
+
+    const container = document.getElementById('adminOrders');
+    if (orders.length === 0) {
+      container.innerHTML = '<p style="color:var(--text-muted); font-size:14px;">Abhi koi order nahi aaya hai.</p>';
+      return;
+    }
+
+    const statuses = ['Preparing', 'Out for Delivery', 'Delivered'];
+    container.innerHTML = orders.map(o => `
+      <div class="order-card">
+        <div class="order-head">
+          <div>
+            <strong>#${o.id} • ${o.student_name}</strong> <span style="color:var(--text-muted); font-size:13px;">(${o.contact})</span><br/>
+            <div style="margin-top:6px;">
+              <span class="drop-badge">📍 ${o.drop_point}</span>
+              <small style="color:var(--text-muted); margin-left:6px;">${o.created_at}</small>
+            </div>
+          </div>
+          <span class="status-badge ${o.status}">${o.status}</span>
+        </div>
+
+        <div class="items-list">
+          ${o.items.map(i => `${i.name} <b>× ${i.qty}</b>`).join(' &nbsp;|&nbsp; ')}
+          <div style="margin-top:6px; font-weight:800; color:#16a34a;">
+            Bill: ₹${o.total_amount} <span style="font-weight:600; color:var(--text-muted);">(${o.payment_method})</span>
+          </div>
+        </div>
+
+        <div class="status-actions">
+          ${statuses.map(st => `
+            <button class="${o.status === st ? 'active-btn' : ''}" onclick="updateStatus(${o.id}, '${st}')">${st}</button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function loadAdminMenu() {
+    const res = await fetch('/api/menu');
+    const items = await res.json();
+    document.getElementById('kpiMenuCount').innerText = items.length;
+    document.getElementById('adminMenuList').innerHTML = items.map(i => `
+      <div class="menu-row">
+        <div>
+          <strong>${i.name}</strong><br/>
+          <small style="color:var(--text-muted);">${i.category} • ₹${i.price}</small>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="stock-pill ${i.available ? 'in-stock' : 'out-stock'}" onclick="toggleStock(${i.id})">
+            ${i.available ? 'In Stock' : 'Out of Stock'}
+          </button>
+          <button class="del-btn" title="Delete" onclick="deleteItem(${i.id})">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function refreshAll() {
+    loadAdminOrders();
+    loadAdminMenu();
+  }
+
+  if (sessionStorage.getItem('adminUnlocked') === '1') {
+    document.getElementById('lockScreen').style.display = 'none';
+    refreshAll();
+  }
+
+  setInterval(() => {
+    if (sessionStorage.getItem('adminUnlocked') === '1') loadAdminOrders();
+  }, 5000);
+</script>
+</body>
+</html>
+
+
+
